@@ -1,0 +1,292 @@
+[
+  {
+    "query": "How does the system handle peak load?",
+    "strategy_a": [
+      {
+        "chunk": "A global load balancer sits in front of every public endpoint and is responsible for traffic distribution across regions and zones. The load balancer uses a weighted round-robin policy with passive health checks, and it can shift up to seventy percent of traffic away from a degraded region within sixty seconds. During expected events we provision surge capacity in the form of pre-reserved compute, which is held warm but idle until traffic exceeds the configured high-water mark. Edge nodes terminate TLS and absorb connection storms, so origin services see a relatively smooth request rate even when external clients spike abruptly.",
+        "score": 0.5352171659469604,
+        "rank": 1,
+        "chunk_id": 2,
+        "strategy": "A",
+        "expanded_query": null
+      },
+      {
+        "chunk": "Every API tier in the fleet is designed as a stateless component, with no server-side session affinity, so any replica can serve any incoming request and routing within a tier is purely round-robin. Sticky sessions are avoided because they create hotspots and complicate capacity planning. New services must pass a stateless review before launch, including verification that all per-user state lives in the shared session store rather than in process memory. Horizontal scaling is therefore a configuration change rather than a code change: doubling the fleet size is a one-line edit to a replica count, with no application logic involved.",
+        "score": 0.36087900400161743,
+        "rank": 2,
+        "chunk_id": 1,
+        "strategy": "A",
+        "expanded_query": null
+      },
+      {
+        "chunk": "Service replica counts are governed by the Kubernetes HPA controller. Each workload declares CPU thresholds and a target utilization, and the HPA adjusts pod replicas every fifteen seconds in response to observed metrics. We pre-warm a small pool of standby pods so that early autoscaling decisions take effect immediately rather than waiting for image pulls. Cluster autoscaler then provisions new nodes when pending pods cannot be placed on existing capacity, and node groups are bin-packed across zones. Resource requests and limits are tuned through a quarterly review of historical utilization, so that autoscaling decisions are grounded in representative data rather than steady-state averages.",
+        "score": 0.35089990496635437,
+        "rank": 3,
+        "chunk_id": 0,
+        "strategy": "A",
+        "expanded_query": null
+      }
+    ],
+    "strategy_b": [
+      {
+        "chunk": "A global load balancer sits in front of every public endpoint and is responsible for traffic distribution across regions and zones. The load balancer uses a weighted round-robin policy with passive health checks, and it can shift up to seventy percent of traffic away from a degraded region within sixty seconds. During expected events we provision surge capacity in the form of pre-reserved compute, which is held warm but idle until traffic exceeds the configured high-water mark. Edge nodes terminate TLS and absorb connection storms, so origin services see a relatively smooth request rate even when external clients spike abruptly.",
+        "score": 0.6530845165252686,
+        "rank": 1,
+        "chunk_id": 2,
+        "strategy": "B",
+        "expanded_query": "How does the system handle peak load? high traffic spike surge autoscaling horizontal scaling load balancer traffic distribution"
+      },
+      {
+        "chunk": "Every API tier in the fleet is designed as a stateless component, with no server-side session affinity, so any replica can serve any incoming request and routing within a tier is purely round-robin. Sticky sessions are avoided because they create hotspots and complicate capacity planning. New services must pass a stateless review before launch, including verification that all per-user state lives in the shared session store rather than in process memory. Horizontal scaling is therefore a configuration change rather than a code change: doubling the fleet size is a one-line edit to a replica count, with no application logic involved.",
+        "score": 0.4183061420917511,
+        "rank": 2,
+        "chunk_id": 1,
+        "strategy": "B",
+        "expanded_query": "How does the system handle peak load? high traffic spike surge autoscaling horizontal scaling load balancer traffic distribution"
+      },
+      {
+        "chunk": "Service replica counts are governed by the Kubernetes HPA controller. Each workload declares CPU thresholds and a target utilization, and the HPA adjusts pod replicas every fifteen seconds in response to observed metrics. We pre-warm a small pool of standby pods so that early autoscaling decisions take effect immediately rather than waiting for image pulls. Cluster autoscaler then provisions new nodes when pending pods cannot be placed on existing capacity, and node groups are bin-packed across zones. Resource requests and limits are tuned through a quarterly review of historical utilization, so that autoscaling decisions are grounded in representative data rather than steady-state averages.",
+        "score": 0.32522159814834595,
+        "rank": 3,
+        "chunk_id": 0,
+        "strategy": "B",
+        "expanded_query": "How does the system handle peak load? high traffic spike surge autoscaling horizontal scaling load balancer traffic distribution"
+      }
+    ],
+    "expanded_query": "How does the system handle peak load? high traffic spike surge autoscaling horizontal scaling load balancer traffic distribution",
+    "jaccard_overlap": 1.0,
+    "notes": "Jaccard(A,B)=1.00. Expansion did not change retrieval \u2014 synonyms add semantic noise without changing neighbors."
+  },
+  {
+    "query": "What happens when the DB goes down?",
+    "strategy_a": [
+      {
+        "chunk": "Each primary database has at least two synchronous replicas in separate availability zones. If the writer becomes unavailable, the orchestrator promotes the healthiest replica to writer, repoints the connection pool, and fences the old node to prevent split-brain. Our recovery point objective is fifteen seconds and the recovery time objective is sixty seconds; both are validated weekly through chaos drills. Persistent volumes are snapshotted hourly, with snapshots replicated to a second region. Application services are written to be retry-safe so that the brief window during a writer failover surfaces as backoff and replay rather than user-visible errors.",
+        "score": 0.3806585669517517,
+        "rank": 1,
+        "chunk_id": 5,
+        "strategy": "A",
+        "expanded_query": null
+      },
+      {
+        "chunk": "A global load balancer sits in front of every public endpoint and is responsible for traffic distribution across regions and zones. The load balancer uses a weighted round-robin policy with passive health checks, and it can shift up to seventy percent of traffic away from a degraded region within sixty seconds. During expected events we provision surge capacity in the form of pre-reserved compute, which is held warm but idle until traffic exceeds the configured high-water mark. Edge nodes terminate TLS and absorb connection storms, so origin services see a relatively smooth request rate even when external clients spike abruptly.",
+        "score": 0.26459088921546936,
+        "rank": 2,
+        "chunk_id": 2,
+        "strategy": "A",
+        "expanded_query": null
+      },
+      {
+        "chunk": "Releases flow through a CI/CD pipeline that builds an immutable container image, runs unit and integration tests, and then promotes the artifact across environments. Each production change starts as a canary rollout to one percent of traffic, with automated guardrails watching error rate, p99 latency, and saturation metrics. If any guardrail trips, the deployment is auto-paused and a one-click rollback restores the previous revision. Feature flags decouple deploy from release: code can ship dark and be enabled gradually. The pipeline keeps the last fifty artifacts addressable so that rollback never requires a rebuild.",
+        "score": 0.2608940005302429,
+        "rank": 3,
+        "chunk_id": 4,
+        "strategy": "A",
+        "expanded_query": null
+      }
+    ],
+    "strategy_b": [
+      {
+        "chunk": "Each primary database has at least two synchronous replicas in separate availability zones. If the writer becomes unavailable, the orchestrator promotes the healthiest replica to writer, repoints the connection pool, and fences the old node to prevent split-brain. Our recovery point objective is fifteen seconds and the recovery time objective is sixty seconds; both are validated weekly through chaos drills. Persistent volumes are snapshotted hourly, with snapshots replicated to a second region. Application services are written to be retry-safe so that the brief window during a writer failover surfaces as backoff and replay rather than user-visible errors.",
+        "score": 0.49804022908210754,
+        "rank": 1,
+        "chunk_id": 5,
+        "strategy": "B",
+        "expanded_query": "What happens when the DB goes down? failure outage unavailable crash database persistence layer data store"
+      },
+      {
+        "chunk": "Releases flow through a CI/CD pipeline that builds an immutable container image, runs unit and integration tests, and then promotes the artifact across environments. Each production change starts as a canary rollout to one percent of traffic, with automated guardrails watching error rate, p99 latency, and saturation metrics. If any guardrail trips, the deployment is auto-paused and a one-click rollback restores the previous revision. Feature flags decouple deploy from release: code can ship dark and be enabled gradually. The pipeline keeps the last fifty artifacts addressable so that rollback never requires a rebuild.",
+        "score": 0.2886962592601776,
+        "rank": 2,
+        "chunk_id": 4,
+        "strategy": "B",
+        "expanded_query": "What happens when the DB goes down? failure outage unavailable crash database persistence layer data store"
+      },
+      {
+        "chunk": "The caching layer is built on Redis clusters with per-key TTL policies tuned to the freshness requirements of each entity. Hot read paths are protected by a tiered scheme: an in-process LRU absorbs the request rate within a single replica, and a shared Redis tier handles cross-replica reuse. Cache invalidation is event-driven; mutations publish a small message that fans out to subscribers, which evict affected keys. Stale-while-revalidate semantics keep tail latency low at the cost of occasionally returning a slightly old value. Negative caching prevents repeated lookups for missing keys from hammering the database.",
+        "score": 0.2508646547794342,
+        "rank": 3,
+        "chunk_id": 3,
+        "strategy": "B",
+        "expanded_query": "What happens when the DB goes down? failure outage unavailable crash database persistence layer data store"
+      }
+    ],
+    "expanded_query": "What happens when the DB goes down? failure outage unavailable crash database persistence layer data store",
+    "jaccard_overlap": 0.5,
+    "notes": "Jaccard(A,B)=0.50. B surfaces new chunk_ids [3]. B drops chunk_ids [2] from A. Expansion adjusts neighbors but keeps most of A's hits."
+  },
+  {
+    "query": "How are credentials managed?",
+    "strategy_a": [
+      {
+        "chunk": "Secrets management is centralized in HashiCorp Vault, fronted by a sidecar that injects credentials at process start. Encryption keys live in cloud KMS and are rotated on a thirty-day schedule via an automated rotator that triggers a rolling restart so workloads pick up new material. Database passwords and third-party API tokens are short-lived: they are issued with a one-hour TTL, and applications transparently refresh them. Access is governed by IAM roles bound to workload identities, so no human ever sees a long-lived production credential. Audit logs capture every secret read for incident review.",
+        "score": 0.5701844692230225,
+        "rank": 1,
+        "chunk_id": 6,
+        "strategy": "A",
+        "expanded_query": null
+      },
+      {
+        "chunk": "Infrastructure is defined entirely in Terraform, with modules per service and environments composed by stacking variable files. State lives in a remote backend with locking, and planned changes must pass a code review and a policy check before apply. A nightly drift-detection job runs `terraform plan` against production and posts diffs to a review channel; any unexpected drift opens a ticket within minutes. Module versions are pinned, and breaking changes require a coordinated upgrade across consumers. This discipline means we can rebuild any environment from a clean account in under an hour using nothing but the repository and credentials.",
+        "score": 0.20096859335899353,
+        "rank": 2,
+        "chunk_id": 8,
+        "strategy": "A",
+        "expanded_query": null
+      },
+      {
+        "chunk": "Observability rests on three pillars: structured logs, metrics, and distributed traces. Application logs are emitted in JSON with a stable schema, shipped to a central indexer, and retained for thirty days hot. Prometheus scrapes service metrics every fifteen seconds and feeds dashboards plus alerting rules. Critical user journeys are instrumented with OpenTelemetry, producing traces that stitch frontend, gateway, service, and database spans into a single waterfall. Alerts are routed through an on-call rotation with explicit ownership, and every page links to a runbook. Synthetic probes verify golden-path latency from external regions every minute.",
+        "score": 0.17488248646259308,
+        "rank": 3,
+        "chunk_id": 7,
+        "strategy": "A",
+        "expanded_query": null
+      }
+    ],
+    "strategy_b": [
+      {
+        "chunk": "Secrets management is centralized in HashiCorp Vault, fronted by a sidecar that injects credentials at process start. Encryption keys live in cloud KMS and are rotated on a thirty-day schedule via an automated rotator that triggers a rolling restart so workloads pick up new material. Database passwords and third-party API tokens are short-lived: they are issued with a one-hour TTL, and applications transparently refresh them. Access is governed by IAM roles bound to workload identities, so no human ever sees a long-lived production credential. Audit logs capture every secret read for incident review.",
+        "score": 0.6440602540969849,
+        "rank": 1,
+        "chunk_id": 6,
+        "strategy": "B",
+        "expanded_query": "How are credentials managed? secrets api keys tokens auth"
+      },
+      {
+        "chunk": "The caching layer is built on Redis clusters with per-key TTL policies tuned to the freshness requirements of each entity. Hot read paths are protected by a tiered scheme: an in-process LRU absorbs the request rate within a single replica, and a shared Redis tier handles cross-replica reuse. Cache invalidation is event-driven; mutations publish a small message that fans out to subscribers, which evict affected keys. Stale-while-revalidate semantics keep tail latency low at the cost of occasionally returning a slightly old value. Negative caching prevents repeated lookups for missing keys from hammering the database.",
+        "score": 0.23364675045013428,
+        "rank": 2,
+        "chunk_id": 3,
+        "strategy": "B",
+        "expanded_query": "How are credentials managed? secrets api keys tokens auth"
+      },
+      {
+        "chunk": "Infrastructure is defined entirely in Terraform, with modules per service and environments composed by stacking variable files. State lives in a remote backend with locking, and planned changes must pass a code review and a policy check before apply. A nightly drift-detection job runs `terraform plan` against production and posts diffs to a review channel; any unexpected drift opens a ticket within minutes. Module versions are pinned, and breaking changes require a coordinated upgrade across consumers. This discipline means we can rebuild any environment from a clean account in under an hour using nothing but the repository and credentials.",
+        "score": 0.16714343428611755,
+        "rank": 3,
+        "chunk_id": 8,
+        "strategy": "B",
+        "expanded_query": "How are credentials managed? secrets api keys tokens auth"
+      }
+    ],
+    "expanded_query": "How are credentials managed? secrets api keys tokens auth",
+    "jaccard_overlap": 0.5,
+    "notes": "Jaccard(A,B)=0.50. B surfaces new chunk_ids [3]. B drops chunk_ids [7] from A. Expansion adjusts neighbors but keeps most of A's hits."
+  },
+  {
+    "query": "Show me logs",
+    "strategy_a": [
+      {
+        "chunk": "Observability rests on three pillars: structured logs, metrics, and distributed traces. Application logs are emitted in JSON with a stable schema, shipped to a central indexer, and retained for thirty days hot. Prometheus scrapes service metrics every fifteen seconds and feeds dashboards plus alerting rules. Critical user journeys are instrumented with OpenTelemetry, producing traces that stitch frontend, gateway, service, and database spans into a single waterfall. Alerts are routed through an on-call rotation with explicit ownership, and every page links to a runbook. Synthetic probes verify golden-path latency from external regions every minute.",
+        "score": 0.3320837616920471,
+        "rank": 1,
+        "chunk_id": 7,
+        "strategy": "A",
+        "expanded_query": null
+      },
+      {
+        "chunk": "Secrets management is centralized in HashiCorp Vault, fronted by a sidecar that injects credentials at process start. Encryption keys live in cloud KMS and are rotated on a thirty-day schedule via an automated rotator that triggers a rolling restart so workloads pick up new material. Database passwords and third-party API tokens are short-lived: they are issued with a one-hour TTL, and applications transparently refresh them. Access is governed by IAM roles bound to workload identities, so no human ever sees a long-lived production credential. Audit logs capture every secret read for incident review.",
+        "score": 0.14398714900016785,
+        "rank": 2,
+        "chunk_id": 6,
+        "strategy": "A",
+        "expanded_query": null
+      },
+      {
+        "chunk": "Each primary database has at least two synchronous replicas in separate availability zones. If the writer becomes unavailable, the orchestrator promotes the healthiest replica to writer, repoints the connection pool, and fences the old node to prevent split-brain. Our recovery point objective is fifteen seconds and the recovery time objective is sixty seconds; both are validated weekly through chaos drills. Persistent volumes are snapshotted hourly, with snapshots replicated to a second region. Application services are written to be retry-safe so that the brief window during a writer failover surfaces as backoff and replay rather than user-visible errors.",
+        "score": 0.09461013972759247,
+        "rank": 3,
+        "chunk_id": 5,
+        "strategy": "A",
+        "expanded_query": null
+      }
+    ],
+    "strategy_b": [
+      {
+        "chunk": "Observability rests on three pillars: structured logs, metrics, and distributed traces. Application logs are emitted in JSON with a stable schema, shipped to a central indexer, and retained for thirty days hot. Prometheus scrapes service metrics every fifteen seconds and feeds dashboards plus alerting rules. Critical user journeys are instrumented with OpenTelemetry, producing traces that stitch frontend, gateway, service, and database spans into a single waterfall. Alerts are routed through an on-call rotation with explicit ownership, and every page links to a runbook. Synthetic probes verify golden-path latency from external regions every minute.",
+        "score": 0.5995458364486694,
+        "rank": 1,
+        "chunk_id": 7,
+        "strategy": "B",
+        "expanded_query": "Show me logs logging observability telemetry traces"
+      },
+      {
+        "chunk": "Secrets management is centralized in HashiCorp Vault, fronted by a sidecar that injects credentials at process start. Encryption keys live in cloud KMS and are rotated on a thirty-day schedule via an automated rotator that triggers a rolling restart so workloads pick up new material. Database passwords and third-party API tokens are short-lived: they are issued with a one-hour TTL, and applications transparently refresh them. Access is governed by IAM roles bound to workload identities, so no human ever sees a long-lived production credential. Audit logs capture every secret read for incident review.",
+        "score": 0.20291809737682343,
+        "rank": 2,
+        "chunk_id": 6,
+        "strategy": "B",
+        "expanded_query": "Show me logs logging observability telemetry traces"
+      },
+      {
+        "chunk": "Releases flow through a CI/CD pipeline that builds an immutable container image, runs unit and integration tests, and then promotes the artifact across environments. Each production change starts as a canary rollout to one percent of traffic, with automated guardrails watching error rate, p99 latency, and saturation metrics. If any guardrail trips, the deployment is auto-paused and a one-click rollback restores the previous revision. Feature flags decouple deploy from release: code can ship dark and be enabled gradually. The pipeline keeps the last fifty artifacts addressable so that rollback never requires a rebuild.",
+        "score": 0.18738001585006714,
+        "rank": 3,
+        "chunk_id": 4,
+        "strategy": "B",
+        "expanded_query": "Show me logs logging observability telemetry traces"
+      }
+    ],
+    "expanded_query": "Show me logs logging observability telemetry traces",
+    "jaccard_overlap": 0.5,
+    "notes": "Jaccard(A,B)=0.50. B surfaces new chunk_ids [4]. B drops chunk_ids [5] from A. Expansion adjusts neighbors but keeps most of A's hits."
+  },
+  {
+    "query": "How do we deploy a new version?",
+    "strategy_a": [
+      {
+        "chunk": "Releases flow through a CI/CD pipeline that builds an immutable container image, runs unit and integration tests, and then promotes the artifact across environments. Each production change starts as a canary rollout to one percent of traffic, with automated guardrails watching error rate, p99 latency, and saturation metrics. If any guardrail trips, the deployment is auto-paused and a one-click rollback restores the previous revision. Feature flags decouple deploy from release: code can ship dark and be enabled gradually. The pipeline keeps the last fifty artifacts addressable so that rollback never requires a rebuild.",
+        "score": 0.45596519112586975,
+        "rank": 1,
+        "chunk_id": 4,
+        "strategy": "A",
+        "expanded_query": null
+      },
+      {
+        "chunk": "Infrastructure is defined entirely in Terraform, with modules per service and environments composed by stacking variable files. State lives in a remote backend with locking, and planned changes must pass a code review and a policy check before apply. A nightly drift-detection job runs `terraform plan` against production and posts diffs to a review channel; any unexpected drift opens a ticket within minutes. Module versions are pinned, and breaking changes require a coordinated upgrade across consumers. This discipline means we can rebuild any environment from a clean account in under an hour using nothing but the repository and credentials.",
+        "score": 0.2914080023765564,
+        "rank": 2,
+        "chunk_id": 8,
+        "strategy": "A",
+        "expanded_query": null
+      },
+      {
+        "chunk": "Each primary database has at least two synchronous replicas in separate availability zones. If the writer becomes unavailable, the orchestrator promotes the healthiest replica to writer, repoints the connection pool, and fences the old node to prevent split-brain. Our recovery point objective is fifteen seconds and the recovery time objective is sixty seconds; both are validated weekly through chaos drills. Persistent volumes are snapshotted hourly, with snapshots replicated to a second region. Application services are written to be retry-safe so that the brief window during a writer failover surfaces as backoff and replay rather than user-visible errors.",
+        "score": 0.19157180190086365,
+        "rank": 3,
+        "chunk_id": 5,
+        "strategy": "A",
+        "expanded_query": null
+      }
+    ],
+    "strategy_b": [
+      {
+        "chunk": "Releases flow through a CI/CD pipeline that builds an immutable container image, runs unit and integration tests, and then promotes the artifact across environments. Each production change starts as a canary rollout to one percent of traffic, with automated guardrails watching error rate, p99 latency, and saturation metrics. If any guardrail trips, the deployment is auto-paused and a one-click rollback restores the previous revision. Feature flags decouple deploy from release: code can ship dark and be enabled gradually. The pipeline keeps the last fifty artifacts addressable so that rollback never requires a rebuild.",
+        "score": 0.6185599565505981,
+        "rank": 1,
+        "chunk_id": 4,
+        "strategy": "B",
+        "expanded_query": "How do we deploy a new version? release rollout ship CI/CD pipeline"
+      },
+      {
+        "chunk": "Infrastructure is defined entirely in Terraform, with modules per service and environments composed by stacking variable files. State lives in a remote backend with locking, and planned changes must pass a code review and a policy check before apply. A nightly drift-detection job runs `terraform plan` against production and posts diffs to a review channel; any unexpected drift opens a ticket within minutes. Module versions are pinned, and breaking changes require a coordinated upgrade across consumers. This discipline means we can rebuild any environment from a clean account in under an hour using nothing but the repository and credentials.",
+        "score": 0.222985178232193,
+        "rank": 2,
+        "chunk_id": 8,
+        "strategy": "B",
+        "expanded_query": "How do we deploy a new version? release rollout ship CI/CD pipeline"
+      },
+      {
+        "chunk": "Each primary database has at least two synchronous replicas in separate availability zones. If the writer becomes unavailable, the orchestrator promotes the healthiest replica to writer, repoints the connection pool, and fences the old node to prevent split-brain. Our recovery point objective is fifteen seconds and the recovery time objective is sixty seconds; both are validated weekly through chaos drills. Persistent volumes are snapshotted hourly, with snapshots replicated to a second region. Application services are written to be retry-safe so that the brief window during a writer failover surfaces as backoff and replay rather than user-visible errors.",
+        "score": 0.20563484728336334,
+        "rank": 3,
+        "chunk_id": 5,
+        "strategy": "B",
+        "expanded_query": "How do we deploy a new version? release rollout ship CI/CD pipeline"
+      }
+    ],
+    "expanded_query": "How do we deploy a new version? release rollout ship CI/CD pipeline",
+    "jaccard_overlap": 1.0,
+    "notes": "Jaccard(A,B)=1.00. Expansion did not change retrieval \u2014 synonyms add semantic noise without changing neighbors."
+  }
+]
